@@ -11,7 +11,7 @@
 1. Download the project from GitHub using **Code → Download ZIP**, then extract it (or clone the repository).
 2. Open the project folder and double-click `start-app.bat`.
 3. If Rust is missing, the launcher asks before downloading the official Rust installer. If the required C++ build tools are missing, it can offer to install them through `winget` (this can use several GB of disk space).
-4. The launcher builds the app and its Rust dependencies, creates a desktop shortcut, and opens the app.
+4. The launcher builds the app and its Rust dependencies, creates a desktop shortcut with the black **IS** icon, and opens the app without leaving a terminal window open.
 
 The first build may take a few minutes. Later, use the **Image Scraper** desktop shortcut to open the app.
 

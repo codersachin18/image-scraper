@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod scrape;
 
 use eframe::egui;
@@ -484,47 +486,39 @@ fn card_frame(fill: egui::Color32) -> egui::Frame {
 
 fn app_icon() -> egui::IconData {
     let size = 64_u32;
+    let scale = 4_u32;
+    let spacing = 4_u32;
+    let start_x = (size - (10 * scale + spacing)) / 2;
+    let start_y = (size - 7 * scale) / 2;
+    let glyphs: [[u8; 7]; 2] = [
+        [
+            0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b11111,
+        ],
+        [
+            0b11111, 0b10000, 0b10000, 0b11111, 0b00001, 0b00001, 0b11111,
+        ],
+    ];
     let mut rgba = vec![0_u8; (size * size * 4) as usize];
+    for pixel in rgba.chunks_exact_mut(4) {
+        pixel.copy_from_slice(&[8, 10, 15, 255]);
+    }
 
-    for y in 0..size {
-        for x in 0..size {
-            let mut color = [0, 0, 0, 0];
-            let dx = if x < 10 {
-                10_i32 - x as i32
-            } else if x >= 54 {
-                x as i32 - 53
-            } else {
-                0
-            };
-            let dy = if y < 10 {
-                10_i32 - y as i32
-            } else if y >= 54 {
-                y as i32 - 53
-            } else {
-                0
-            };
-
-            if dx * dx + dy * dy <= 100 {
-                color = [15, 18, 27, 255];
+    for (glyph_index, glyph) in glyphs.iter().enumerate() {
+        let glyph_x = start_x + glyph_index as u32 * (5 * scale + spacing);
+        for (row, bits) in glyph.iter().enumerate() {
+            for column in 0..5_u32 {
+                if bits & (1 << (4 - column)) == 0 {
+                    continue;
+                }
+                for y in 0..scale {
+                    for x in 0..scale {
+                        let pixel_x = glyph_x + column * scale + x;
+                        let pixel_y = start_y + row as u32 * scale + y;
+                        let index = ((pixel_y * size + pixel_x) * 4) as usize;
+                        rgba[index..index + 4].copy_from_slice(&[245, 247, 252, 255]);
+                    }
+                }
             }
-            if (14..50).contains(&x) && (13..49).contains(&y) {
-                color = [231, 236, 248, 255];
-            }
-            if (18..46).contains(&x) && (17..45).contains(&y) {
-                color = [28, 34, 49, 255];
-            }
-            if (23..41).contains(&x) && (22..38).contains(&y) {
-                color = [104, 132, 255, 255];
-            }
-            if (23..41).contains(&x) && (34..38).contains(&y) {
-                color = [107, 207, 176, 255];
-            }
-            if (27..31).contains(&x) && (25..29).contains(&y) {
-                color = [255, 255, 255, 255];
-            }
-
-            let index = ((y * size + x) * 4) as usize;
-            rgba[index..index + 4].copy_from_slice(&color);
         }
     }
 

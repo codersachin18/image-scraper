@@ -51,11 +51,12 @@ cargo build --release
 if errorlevel 1 goto build_failed
 
 set "APP_EXE=%CD%\target\release\img-scrapper.exe"
+set "APP_ICON=%CD%\assets\image-scraper.ico"
 if not exist "%APP_EXE%" goto build_failed
 
 echo.
 echo Creating a desktop shortcut...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$exe='%APP_EXE%'; $desktop=[Environment]::GetFolderPath('Desktop'); $name='Image Scraper'; $shortcutPath=Join-Path $desktop ($name+'.lnk'); $suffix=2; $ws=New-Object -ComObject WScript.Shell; while (Test-Path $shortcutPath) { $existing=$ws.CreateShortcut($shortcutPath); if ($existing.TargetPath -ieq $exe) { break }; $shortcutPath=Join-Path $desktop ($name+' ('+$suffix+').lnk'); $suffix++ }; $shortcut=$ws.CreateShortcut($shortcutPath); $shortcut.TargetPath=$exe; $shortcut.WorkingDirectory=Split-Path $exe; $shortcut.Description='Launch Image Scraper'; $shortcut.Save(); Write-Output $shortcutPath"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$exe='%APP_EXE%'; $icon='%APP_ICON%'; $desktop=[Environment]::GetFolderPath('Desktop'); $name='Image Scraper'; $shortcutPath=Join-Path $desktop ($name+'.lnk'); $suffix=2; $ws=New-Object -ComObject WScript.Shell; while (Test-Path $shortcutPath) { $existing=$ws.CreateShortcut($shortcutPath); if ($existing.TargetPath -ieq $exe) { break }; $shortcutPath=Join-Path $desktop ($name+' ('+$suffix+').lnk'); $suffix++ }; $shortcut=$ws.CreateShortcut($shortcutPath); $shortcut.TargetPath=$exe; $shortcut.WorkingDirectory=Split-Path $exe; $shortcut.IconLocation=$icon+',0'; $shortcut.Description='Launch Image Scraper'; $shortcut.Save(); Write-Output $shortcutPath"
 if errorlevel 1 goto shortcut_failed
 
 echo.
